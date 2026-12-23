@@ -3,7 +3,7 @@ import sys
 from typing import NoReturn
 
 from . import commands
-from .decorators import handle_errors, measure_time
+from .decorators import handle_errors, measure_time, validate_options
 from .service import BudgetService
 
 HELP = {
@@ -66,6 +66,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 @handle_errors
 @measure_time
+@validate_options
 def run(args: argparse.Namespace) -> int:
     handler = getattr(commands, f"cmd_{args.command}")
     return handler(args, BudgetService(args.data_dir))
