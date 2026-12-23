@@ -131,4 +131,56 @@ def summarize(items: Iterable[Transaction], month: str) -> tuple[int, int, int, 
         else:
             expense += tx.amount
             by_category[tx.category] = by_category.get(tx.category, 0) + tx.amount
-    return count, income, expense, by_category    
+    return count, income, expense, by_category   
+
+
+
+import csv
+
+CSV_FIELDS = ["date", "type", "category", "amount", "memo", "tags"]
+
+
+def export_csv(service: BudgetService, out: str, start: str | None,
+               end: str | None, month: str | None) -> int:
+    if not month and not (start and end):
+        raise ValueError("--month 또는 --from과 --to를 입력하세요.")
+    if month:
+        validate_month(month)
+    for day in (start, end):
+        if day:
+            validate_date(day)
+
+    count = 0
+    with open(out, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=CSV_FIELDS)
+        writer.writeheader()
+        for tx in filter_transactions(service.transactions.iter_all(), start, end):
+            if month and not tx.date.startswith(month + "-"):
+                continue
+            row = {key: getattr(tx, key) for key in CSV_FIELDS}
+            row["tags"] = ",".join(tx.tags)
+            writer.writerow(row)
+            count += 1
+    return count
+
+
+def import_csv(service: BudgetService, source: str) -> tuple[int, int]:
+    imported, skipped = 0, 0
+    try:
+        f = open(source, encoding="utf-8-sig", newline="")
+    except FileNotFoundError:
+        raise ValueError(f"가져올 파일이 없습니다: {source}")
+    with f:
+        reader = csv.DictReader(f)
+        if not set(CSV_FIELDS[:4]).issubset(reader.fieldnames or []):
+            raise ValueError("CSV 헤더에 date,type,category,amount가 필요합니다.")
+        for row in reader:
+            v = {key: (row.get(key) or "").strip() for key in CSV_FIELDS}
+            try:
+                service.add_transaction(v["date"], v["type"], v["category"],
+                                        v["amount"], v["memo"], v["tags"])
+                imported += 1
+            except ValueError as e:
+                print(f"[건너뜀] {reader.line_num}번째 줄: {e}")
+                skipped += 1
+    return imported, skipped 

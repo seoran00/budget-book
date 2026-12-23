@@ -138,3 +138,20 @@ def cmd_summary(args: argparse.Namespace, service: BudgetService) -> int:
         for i, (name, total) in enumerate(ranked[:args.top], 1):
             print(f"{i}) {name} {total}원")
     return 0
+
+
+
+def cmd_export(args: argparse.Namespace, service: BudgetService) -> int:
+    from .service import export_csv
+
+    count = export_csv(service, args.out, args.start, args.end, args.month)
+    print(f"[완료] {args.out} ({count} records)")
+    return 0
+
+
+def cmd_import(args: argparse.Namespace, service: BudgetService) -> int:
+    from .service import import_csv
+
+    imported, skipped = import_csv(service, args.source)
+    print(f"[완료] imported={imported}, skipped={skipped}")
+    return 0
