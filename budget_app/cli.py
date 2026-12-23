@@ -8,7 +8,7 @@ HELP = {
     "add": "거래 추가", "list": "거래 목록", "search": "거래 검색",
     "summary": "월별 요약", "budget": "예산 설정", "category": "카테고리 관리",
     "update": "거래 수정", "delete": "거래 삭제",
-    "import": "CSV 가져오기", "export": "CSV 내보내기", "backup": "데이터 백업",
+    "import": "CSV 가져오기", "export": "CSV 내보내기", "backup": "데이터 백업","recur": "반복 내역",
 }
 
 
@@ -32,6 +32,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p["category"].add_argument("action", choices=["add", "list", "remove"])
     p["budget"].add_argument("action", choices=["set"])
+    p["recur"].add_argument("action", choices=["add", "list", "run"])
+    option(p["recur"], "month")
     option(p["budget"], "month", required=True)
     option(p["budget"], "amount", required=True)
     option(p["list"], "limit", type=int, default=10)

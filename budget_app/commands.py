@@ -160,7 +160,32 @@ def cmd_backup(args: argparse.Namespace, service: BudgetService) -> int:
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     target = Path(args.data_dir) / "backups" / stamp
     target.mkdir(parents=True)
-    for store in (service.transactions, service.categories, service.budgets):
-        shutil.copy2(store.file.path, target / store.file.path.name)
+    for path in Path(args.data_dir).glob("*.jsonl"):
+        shutil.copy2(path, target / path.name)
     print(f"[백업 완료] {target}")
+    return 0
+
+
+
+def cmd_recur(args: argparse.Namespace, service: BudgetService) -> int:
+    from .recurring import add_rule, rule_file, run_rules, validate_day
+
+    if args.action == "list":
+        for r in rule_file(args.data_dir).read():
+            print(f"{r['id']} | 매달 {r['day']}일 | {r['type']} | "
+                  f"{r['category']} | {r['amount']} | {r['memo']}")
+    elif args.action == "add":
+        day = ask("매달 며칠(1~31): ", validate_day)
+        type_ = ask("타입(income/expense): ", validate_type)
+        category = ask("카테고리: ", service.check_category)
+        amount = ask("금액(양수): ", validate_amount)
+        memo = input("메모(선택): ").strip()
+        rule_id = add_rule(service, args.data_dir, day, type_,
+                           category, amount, memo)
+        print(f"[저장 완료] rule={rule_id}")
+    else:
+        if not args.month:
+            raise ValueError("--month YYYY-MM을 입력하세요.")
+        created, skipped = run_rules(service, args.data_dir, args.month)
+        print(f"[완료] created={created}, skipped={skipped}")
     return 0
