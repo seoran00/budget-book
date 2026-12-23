@@ -1,5 +1,8 @@
 import argparse
 
+from .decorators import handle_errors, measure_time
+from .storage import BudgetStore, CategoryStore, TransactionRepository
+
 COMMANDS = {
     "add": "거래 추가",
     "list": "거래 목록",
@@ -35,7 +38,15 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main() -> int:
-    args = build_parser().parse_args()
+@handle_errors
+@measure_time
+def run(args: argparse.Namespace) -> int:
+    TransactionRepository(args.data_dir)
+    CategoryStore(args.data_dir)
+    BudgetStore(args.data_dir)
     print(f"[준비 중] {args.command} 기능")
     return 0
+
+
+def main() -> int:
+    return run(build_parser().parse_args())

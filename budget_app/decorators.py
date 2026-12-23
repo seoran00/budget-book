@@ -1,0 +1,42 @@
+import json
+import sys
+import time
+from collections.abc import Callable
+from functools import wraps
+
+
+def handle_errors(func: Callable[..., int]) -> Callable[..., int]:
+    @wraps(func)
+    def wrapper(*args, **kwargs) -> int:
+        try:
+            return func(*args, **kwargs)
+        except json.JSONDecodeError:
+            print("[오류] 저장 파일 내용이 깨졌습니다.")
+            print("[힌트] data 폴더의 파일을 확인하세요.")
+        except ValueError as e:
+            print(f"[오류] {e}")
+            print("[힌트] 입력값을 확인하세요.")
+        except OSError:
+            print("[오류] 파일이나 폴더를 사용할 수 없습니다.")
+            print("[힌트] --data-dir 경로와 파일 권한을 확인하세요.")
+        except (KeyboardInterrupt, EOFError):
+            print("\n[취소] 입력이 중단되었습니다.")
+        except Exception as e:
+            print(f"[오류] 예상하지 못한 문제: {type(e).__name__}")
+            print("[힌트] 입력값과 저장 파일을 확인하세요.")
+        return 1
+
+    return wrapper
+
+
+def measure_time(func: Callable[..., int]) -> Callable[..., int]:
+    @wraps(func)
+    def wrapper(*args, **kwargs) -> int:
+        start = time.perf_counter()
+        try:
+            return func(*args, **kwargs)
+        finally:
+            elapsed = time.perf_counter() - start
+            print(f"[로그] {func.__name__} {elapsed:.3f}초", file=sys.stderr)
+
+    return wrapper
