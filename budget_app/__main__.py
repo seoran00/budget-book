@@ -1,1 +1,5 @@
-print("가계부 프로그램 시작!")
+import sys
+
+from .cli import main
+
+sys.exit(main())
