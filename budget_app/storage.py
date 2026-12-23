@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
@@ -29,6 +30,7 @@ class JsonlFile:
         with temp.open("w", encoding="utf-8") as f:
             for row in rows:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        shutil.copy2(self.path, self.path.with_name(self.path.name + ".bak"))
         os.replace(temp, self.path)
 
 

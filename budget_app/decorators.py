@@ -75,3 +75,34 @@ def validate_options(
         return func(args)
 
     return wrapper
+
+
+
+import os
+from pathlib import Path
+
+
+def with_lock(
+    func: Callable[[argparse.Namespace], int],
+) -> Callable[[argparse.Namespace], int]:
+    @wraps(func)
+    def wrapper(args: argparse.Namespace) -> int:
+        read_only = (args.command in ("list", "search", "summary", "export")
+                     or getattr(args, "action", None) == "list")
+        if read_only:
+            return func(args)
+        folder = Path(args.data_dir)
+        folder.mkdir(parents=True, exist_ok=True)
+        lock = folder / ".lock"
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            raise ValueError(
+                f"다른 창에서 저장 작업 중입니다. 작업 중인 창이 없다면 {lock} 파일을 삭제하세요.")
+        try:
+            return func(args)
+        finally:
+            os.close(fd)
+            os.remove(lock)
+
+    return wrapper
