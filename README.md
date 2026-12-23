@@ -111,3 +111,89 @@ list는 최신 N건만 메모리에 유지합니다.
 - 재작성은 임시 파일에 쓴 뒤 `os.replace`로 교체합니다.
 - 재작성 직전 내용은 `.bak` 파일로 남깁니다. 복구할 때는 `.bak`을 원래 이름으로 복사합니다.
 - 저장 명령은 `.lock` 파일로 동시 실행을 막습니다. 비정상 종료로 남으면 실행 중인 작업이 없는지 확인하고 삭제합니다.
+## 실행 화면
+
+### 01_setup
+
+![01_setup](screenshots/01_setup.png)
+
+### 02_help
+
+![02_help](screenshots/02_help.png)
+
+### 03_model
+
+![03_model](screenshots/03_model.png)
+
+### 04_storage
+
+![04_storage](screenshots/04_storage.png)
+
+### 05_decorator
+
+![05_decorator](screenshots/05_decorator.png)
+
+### 06_category
+
+![06_category](screenshots/06_category.png)
+
+### 07_add
+
+![07_add](screenshots/07_add.png)
+
+### 08_list
+
+![08_list](screenshots/08_list.png)
+
+### 09_search
+
+![09_search](screenshots/09_search.png)
+
+### 10_update_delete
+
+![10_update_delete](screenshots/10_update_delete.png)
+
+### 11_summary
+
+![11_summary](screenshots/11_summary.png)
+
+### 12_import_export
+
+![12_import_export](screenshots/12_import_export.png)
+
+### 13_backup
+
+![13_backup](screenshots/13_backup.png)
+
+### 14_table
+
+![14_table](screenshots/14_table.png)
+
+### 15_recur
+
+![15_recur](screenshots/15_recur.png)
+
+### 16_readme
+
+![16_readme](screenshots/16_readme.png)
+
+### 16_readme_1
+
+![16_readme_1](screenshots/16_readme_1.png)
+
+### 16_readme_2
+
+![16_readme_2](screenshots/16_readme_2.png)
+
+### 17_final_check_1
+
+![17_final_check_1](screenshots/17_final_check_1.png)
+
+### 17_final_check_2
+
+![17_final_check_2](screenshots/17_final_check_2.png)
+
+### 20_lock
+
+![20_lock](screenshots/20_lock.png)
+
