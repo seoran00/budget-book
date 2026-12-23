@@ -1,4 +1,6 @@
 import argparse
+import sys
+from typing import NoReturn
 
 from . import commands
 from .decorators import handle_errors, measure_time
@@ -8,8 +10,16 @@ HELP = {
     "add": "거래 추가", "list": "거래 목록", "search": "거래 검색",
     "summary": "월별 요약", "budget": "예산 설정", "category": "카테고리 관리",
     "update": "거래 수정", "delete": "거래 삭제",
-    "import": "CSV 가져오기", "export": "CSV 내보내기", "backup": "데이터 백업","recur": "반복 내역",
+    "import": "CSV 가져오기", "export": "CSV 내보내기",
+    "backup": "데이터 백업", "recur": "반복 내역",
 }
+
+
+class KoreanParser(argparse.ArgumentParser):
+    def error(self, message: str) -> NoReturn:
+        print(f"[오류] 명령어나 옵션이 올바르지 않습니다. ({message})")
+        print("[힌트] python -m budget_app -help 로 사용법을 확인하세요.")
+        sys.exit(2)
 
 
 def add_help(parser: argparse.ArgumentParser) -> None:
@@ -21,7 +31,7 @@ def option(parser: argparse.ArgumentParser, name: str, **kwargs) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="budget_app", add_help=False)
+    parser = KoreanParser(prog="budget_app", add_help=False)
     add_help(parser)
     subs = parser.add_subparsers(dest="command", required=True)
     p = {}
@@ -57,10 +67,7 @@ def build_parser() -> argparse.ArgumentParser:
 @handle_errors
 @measure_time
 def run(args: argparse.Namespace) -> int:
-    handler = getattr(commands, f"cmd_{args.command}", None)
-    if handler is None:
-        print(f"[준비 중] {args.command} 기능")
-        return 0
+    handler = getattr(commands, f"cmd_{args.command}")
     return handler(args, BudgetService(args.data_dir))
 
 
