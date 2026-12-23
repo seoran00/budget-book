@@ -2,6 +2,7 @@ import argparse
 from collections.abc import Callable
 
 from .models import validate_amount, validate_date, validate_type
+from .formatter import format_tx
 from .service import BudgetService
 
 
@@ -41,13 +42,6 @@ def cmd_add(args: argparse.Namespace, service: BudgetService) -> int:
     tx = service.add_transaction(date, type_, category, amount, memo, tags)
     print(f"[저장 완료] id={tx.id}")
     return 0
-
-
-
-def format_tx(tx) -> str:
-    tags = ",".join(tx.tags)
-    return (f"{tx.id} | {tx.date} | {tx.type:<7} | {tx.category} | "
-            f"{tx.amount} | {tx.memo} | {tags}")
 
 
 def cmd_list(args: argparse.Namespace, service: BudgetService) -> int:
