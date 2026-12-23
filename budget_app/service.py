@@ -71,3 +71,64 @@ class BudgetService:
         )
         self.transactions.add(tx)
         return tx
+
+    
+
+def update_transaction(service: BudgetService, tx_id: str,
+                       changes: dict[str, str | None]) -> None:
+    repo = service.transactions
+    target = next((t for t in repo.iter_all() if t.id == tx_id), None)
+    if target is None:
+        raise ValueError(f"없는 데이터입니다: {tx_id}")
+
+    checks = {
+        "date": validate_date,
+        "type": validate_type,
+        "amount": validate_amount,
+        "category": service.check_category,
+        "memo": str,
+        "tags": lambda v: [t.strip() for t in v.split(",") if t.strip()],
+    }
+    new_values = {k: v for k, v in changes.items() if v is not None}
+    if not new_values:
+        raise ValueError("수정할 항목을 하나 이상 입력하세요.")
+    for key, value in new_values.items():
+        setattr(target, key, checks[key](value))
+
+    repo.save_all(target if t.id == tx_id else t for t in repo.iter_all())
+
+
+def delete_transaction(service: BudgetService, tx_id: str) -> None:
+    repo = service.transactions
+    if not any(t.id == tx_id for t in repo.iter_all()):
+        raise ValueError(f"없는 데이터입니다: {tx_id}")
+    repo.save_all(t for t in repo.iter_all() if t.id != tx_id)
+
+
+
+from datetime import datetime
+
+
+def validate_month(value: str) -> str:
+    try:
+        parsed = datetime.strptime(value, "%Y-%m")
+    except ValueError:
+        raise ValueError("월 형식은 YYYY-MM입니다. 예: 2024-01")
+    if parsed.strftime("%Y-%m") != value:
+        raise ValueError("월 형식은 YYYY-MM입니다. 예: 2024-01")
+    return value
+
+
+def summarize(items: Iterable[Transaction], month: str) -> tuple[int, int, int, dict[str, int]]:
+    count, income, expense = 0, 0, 0
+    by_category: dict[str, int] = {}
+    for tx in items:
+        if not tx.date.startswith(month + "-"):
+            continue
+        count += 1
+        if tx.type == "income":
+            income += tx.amount
+        else:
+            expense += tx.amount
+            by_category[tx.category] = by_category.get(tx.category, 0) + tx.amount
+    return count, income, expense, by_category    

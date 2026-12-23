@@ -81,3 +81,60 @@ def cmd_search(args: argparse.Namespace, service: BudgetService) -> int:
     for tx in result:
         print(format_tx(tx))
     return 0
+
+
+
+def cmd_update(args: argparse.Namespace, service: BudgetService) -> int:
+    from .service import update_transaction
+
+    keys = ("date", "type", "category", "amount", "memo", "tags")
+    update_transaction(service, args.id, {k: getattr(args, k) for k in keys})
+    print(f"[수정 완료] id={args.id}")
+    return 0
+
+
+def cmd_delete(args: argparse.Namespace, service: BudgetService) -> int:
+    from .service import delete_transaction
+
+    delete_transaction(service, args.id)
+    print(f"[삭제 완료] id={args.id}")
+    return 0
+
+
+
+def cmd_budget(args: argparse.Namespace, service: BudgetService) -> int:
+    from .service import validate_month
+
+    month = validate_month(args.month)
+    amount = validate_amount(args.amount)
+    service.budgets.set(month, amount)
+    print(f"[저장 완료] {month} 예산 {amount}원")
+    return 0
+
+
+def cmd_summary(args: argparse.Namespace, service: BudgetService) -> int:
+    from .service import summarize, validate_month
+
+    month = validate_month(args.month)
+    if args.top <= 0:
+        raise ValueError("--top은 1 이상이어야 합니다.")
+    count, income, expense, by_category = summarize(
+        service.transactions.iter_all(), month)
+    budget = service.budgets.get(month)
+
+    if count == 0:
+        print("데이터 없음")
+    else:
+        print(f"총 수입: {income}원")
+        print(f"총 지출: {expense}원")
+        print(f"잔액: {income - expense}원")
+    if budget is not None:
+        print(f"예산: {budget}원 (사용률 {expense / budget * 100:.1f}%)")
+        if expense > budget:
+            print(f"[경고] 예산을 {expense - budget}원 초과했습니다!")
+    if by_category:
+        print(f"\n지출 TOP {args.top}")
+        ranked = sorted(by_category.items(), key=lambda x: x[1], reverse=True)
+        for i, (name, total) in enumerate(ranked[:args.top], 1):
+            print(f"{i}) {name} {total}원")
+    return 0
