@@ -65,3 +65,19 @@ def cmd_list(args: argparse.Namespace, service: BudgetService) -> int:
     for tx in latest:
         print(format_tx(tx))
     return 0
+
+
+
+def cmd_search(args: argparse.Namespace, service: BudgetService) -> int:
+    from .service import filter_transactions
+
+    matched = filter_transactions(
+        service.transactions.iter_all(), args.start, args.end,
+        args.category, args.type, args.q, args.tag,
+    )
+    result = sorted(matched, key=lambda t: (t.date, t.id), reverse=True)
+    if not result:
+        print("데이터 없음")
+    for tx in result:
+        print(format_tx(tx))
+    return 0

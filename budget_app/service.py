@@ -1,6 +1,29 @@
 from .models import Transaction, validate_amount, validate_date, validate_type
 from .storage import BudgetStore, CategoryStore, TransactionRepository
 
+from collections.abc import Iterable, Iterator
+
+
+def filter_transactions(
+    items: Iterable[Transaction], start: str | None = None,
+    end: str | None = None, category: str | None = None,
+    type_: str | None = None, q: str | None = None,
+    tag: str | None = None,
+) -> Iterator[Transaction]:
+    for tx in items:
+        if start and tx.date < validate_date(start):
+            continue
+        if end and tx.date > validate_date(end):
+            continue
+        if category and tx.category != category:
+            continue
+        if type_ and tx.type != validate_type(type_):
+            continue
+        if q and q not in tx.memo:
+            continue
+        if tag and tag not in tx.tags:
+            continue
+        yield tx
 
 class BudgetService:
     def __init__(self, data_dir: str) -> None:
