@@ -155,3 +155,18 @@ def cmd_import(args: argparse.Namespace, service: BudgetService) -> int:
     imported, skipped = import_csv(service, args.source)
     print(f"[완료] imported={imported}, skipped={skipped}")
     return 0
+
+
+
+def cmd_backup(args: argparse.Namespace, service: BudgetService) -> int:
+    import shutil
+    from datetime import datetime
+    from pathlib import Path
+
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    target = Path(args.data_dir) / "backups" / stamp
+    target.mkdir(parents=True)
+    for store in (service.transactions, service.categories, service.budgets):
+        shutil.copy2(store.file.path, target / store.file.path.name)
+    print(f"[백업 완료] {target}")
+    return 0

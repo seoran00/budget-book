@@ -8,7 +8,7 @@ HELP = {
     "add": "거래 추가", "list": "거래 목록", "search": "거래 검색",
     "summary": "월별 요약", "budget": "예산 설정", "category": "카테고리 관리",
     "update": "거래 수정", "delete": "거래 삭제",
-    "import": "CSV 가져오기", "export": "CSV 내보내기",
+    "import": "CSV 가져오기", "export": "CSV 내보내기", "backup": "데이터 백업",
 }
 
 
